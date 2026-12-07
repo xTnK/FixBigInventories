@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading;
 using System.Threading.Tasks;
 using ArchiSteamFarm.Steam;
 using ArchiSteamFarm.Steam.Data;
@@ -8,10 +9,10 @@ using ArchiSteamFarm.Steam.Integration;
 
 namespace SmallTail.Asf.BigInventoryFixer;
 
-public delegate Task<string?> InventoryFixMethod(Bot bot, Asset asset);
+public delegate Task<string?> InventoryFixMethod(Bot bot, Asset asset, CancellationToken cancellationToken = default);
 
 internal static class InventoryFixMethods {
-	public static async Task<string?> ViaGemPacking(Bot bot, Asset asset) {
+	public static async Task<string?> ViaGemPacking(Bot bot, Asset asset, CancellationToken cancellationToken = default) {
 		if ((asset.Description?.MarketHashName != "753-Gems") || (asset.Amount < 1000)) {
 			return null;
 		}
@@ -28,13 +29,14 @@ internal static class InventoryFixMethods {
 		bool response = await bot.ArchiWebHandler.UrlPostWithSession(
 			new Uri($"https://steamcommunity.com/profiles/{bot.SteamID}/ajaxexchangegoo"),
 			data: data,
-			session: ArchiWebHandler.ESession.Lowercase
+			session: EWebSessionFormat.Lowercase,
+			cancellationToken: cancellationToken
 		).ConfigureAwait(false);
 
 		return response ? "Fixed inventory via gem packing" : null;
 	}
 
-	public static async Task<string?> ViaGemUnpacking(Bot bot, Asset asset) {
+	public static async Task<string?> ViaGemUnpacking(Bot bot, Asset asset, CancellationToken cancellationToken = default) {
 		if (asset.Description?.MarketHashName != "753-Sack of Gems") {
 			return null;
 		}
@@ -51,7 +53,8 @@ internal static class InventoryFixMethods {
 		bool response = await bot.ArchiWebHandler.UrlPostWithSession(
 			new Uri($"https://steamcommunity.com/profiles/{bot.SteamID}/ajaxexchangegoo"),
 			data: data,
-			session: ArchiWebHandler.ESession.Lowercase
+			session: EWebSessionFormat.Lowercase,
+			cancellationToken: cancellationToken
 		).ConfigureAwait(false);
 
 		return response ? "Fixed inventory via gem unpacking" : null;

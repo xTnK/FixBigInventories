@@ -1,6 +1,31 @@
 
 # Fix Big Inventories ASF plugin
 
+## ASF V7 compatibility
+
+This fork targets ASF **7.0.0.11** and .NET 11. It updates plugin callbacks,
+trade-result and web-session enums, and cancellation handling for ASF V7.
+The plugin is explicitly exported for ASF discovery. Plugin updates use
+`xTnK/FixBigInventories`; original authorship and licensing are preserved.
+
+Download `FixBigInventories.zip` from this fork's releases and extract its files
+into `ASF/plugins/FixBigInventories/`, then restart ASF. Keep
+`"EnableBigInventoryFix": true` in each bot configuration that needs the fix.
+This build has been tested on ASF 7.0.0.11 `linux-x64`, including successful
+inventory fixes following confirmed trades. It requires ASF V7; use upstream's
+older releases for ASF V6.
+
+Build with the .NET 11 SDK:
+
+```sh
+git submodule update --init ArchiSteamFarm
+dotnet build FixBigInventories -c Release -p:ContinuousIntegrationBuild=true -p:UseAppHost=false -p:RuntimeIdentifiers=
+```
+
+The ASF submodule is pinned to release 7.0.0.11. Deployment requires only
+`FixBigInventories.dll`, `FixBigInventories.deps.json`, and `LICENSE.txt`;
+do not copy ASF's own assemblies into the plugin directory.
+
 ## DISCLAIMER
 
 This plugin automates steam inventory actions and sends additional request to steam upon every trade. You are using it at your own risk, and agree that Author can't be held liable for whatever outcome that could follow from using this plugin
